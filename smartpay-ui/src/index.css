@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased m-0;
+  }
+
+  /* European-style number formatting */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-5 rounded-xl transition-all duration-200 shadow-sm hover:shadow-lg active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  .btn-secondary {
+    @apply bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-5 rounded-xl border border-slate-200 transition-all duration-200 hover:border-slate-300 hover:shadow-sm active:scale-[0.98];
+  }
+  
+  .btn-success {
+    @apply bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-5 rounded-xl transition-all duration-200 shadow-sm hover:shadow-lg active:scale-[0.98];
+  }
+  
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-5 rounded-xl transition-all duration-200 shadow-sm hover:shadow-lg active:scale-[0.98];
+  }
+  
+  .card {
+    @apply bg-white rounded-2xl shadow-sm border border-slate-100/80 p-5 md:p-6 transition-all duration-300 hover:shadow-md;
+  }
+  
+  .card-header {
+    @apply text-base font-bold text-slate-800 mb-4 flex items-center justify-between tracking-tight;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all bg-white text-slate-900 placeholder:text-slate-400;
+  }
+  
+  .input-label {
+    @apply block text-sm font-semibold text-slate-700 mb-2;
+  }
+  
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-primary-600 transition-all cursor-pointer font-medium;
+  }
+  
+  .nav-item.active {
+    @apply bg-primary-50 text-primary-700 font-semibold;
+  }
+  
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide;
+  }
+  
+  .badge-success {
+    @apply bg-emerald-100 text-emerald-700;
+  }
+  
+  .badge-warning {
+    @apply bg-amber-100 text-amber-700;
+  }
+  
+  .badge-danger {
+    @apply bg-red-100 text-red-700;
+  }
+  
+  .badge-info {
+    @apply bg-primary-100 text-primary-700;
+  }
+  
+  .stat-card {
+    @apply bg-white rounded-2xl p-5 border border-slate-100/80 shadow-sm hover:shadow-md transition-all duration-300;
+  }
+  
+  .table-header {
+    @apply bg-slate-50/80 text-slate-500 text-[11px] uppercase tracking-wider font-bold;
+  }
+  
+  .table-row {
+    @apply border-b border-slate-100/80 hover:bg-slate-50/50 transition-colors;
+  }
+  
+  .modal-overlay {
+    @apply fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4;
+  }
+  
+  .modal-content {
+    @apply bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-auto animate-slide-up;
+  }
+  
+  .quick-action-btn {
+    @apply flex flex-col items-center justify-center gap-2 p-4 rounded-2xl bg-white border border-slate-100/80 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer hover:border-primary-200 hover:-translate-y-0.5 active:scale-[0.98];
+  }
+
+  /* European bank style cards with subtle gradients */
+  .account-card {
+    @apply relative overflow-hidden rounded-2xl p-6 text-white shadow-lg;
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  }
+
+  .account-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  }
+
+  /* Safe area for mobile */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Glass effect for European fintech style */
+  .glass {
+    @apply bg-white/80 backdrop-blur-md;
+  }
+}
+
+/* Custom scrollbar - more subtle European style */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Animation keyframes */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.2s ease-out;
+}
+
+/* Focus styles for accessibility - European standard */
+:focus-visible {
+  @apply outline-2 outline-primary-500 outline-offset-2;
+}

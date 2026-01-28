@@ -1,0 +1,109 @@
+# ============================================================
+# SmartPay Banking Application Configuration
+# ============================================================
+
+spring:
+  application:
+    name: smartpay-banking
+
+  # Database Configuration (H2 for development/demo)
+  datasource:
+    url: jdbc:h2:mem:smartpaydb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+    open-in-view: false
+
+  # Jackson Configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+# Server Configuration
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+# Application Info (for actuator)
+info:
+  app:
+    name: SmartPay Banking
+    description: Modern Banking & Payment Platform
+    version: 1.0.0
+  features:
+    - Fund Transfer (IMPS, NEFT, RTGS, UPI)
+    - Bill Payments
+    - Scheduled Payments
+    - Beneficiary Management
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.shankar: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# OpenAPI/Swagger Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    disable-swagger-default-url: true
+
+# SmartPay Custom Configuration
+smartpay:
+  bank:
+    name: SmartPay Bank
+    code: SMPY
+    ifsc-prefix: SMPY0
+  limits:
+    imps:
+      max: 200000
+      daily: 1000000
+    neft:
+      max: 10000000
+    rtgs:
+      min: 200000
+      max: 100000000
+    upi:
+      max: 100000
+      daily: 200000
