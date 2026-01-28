@@ -36,7 +36,7 @@ export default function Header({ onMenuClick, customerName, customerId }: Header
   const currentLanguage = languages.find(l => l.code === currentLang) || languages[0];
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
+    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-20">
       {/* Left section */}
       <div className="flex items-center gap-4">
         <button

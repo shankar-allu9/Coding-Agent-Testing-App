@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Zap,
   Flame,
@@ -19,28 +20,17 @@ import {
 import { Modal, LoadingSpinner } from '../components/common';
 import type { BillPayment, Account } from '../types';
 
-const billCategories = [
-  { id: 'ELECTRICITY', name: 'Electricity', icon: Zap, color: 'bg-yellow-500' },
-  { id: 'GAS', name: 'Gas', icon: Flame, color: 'bg-orange-500' },
-  { id: 'WATER', name: 'Water', icon: Droplets, color: 'bg-blue-500' },
-  { id: 'MOBILE', name: 'Mobile', icon: Smartphone, color: 'bg-green-500' },
-  { id: 'DTH', name: 'DTH', icon: Tv, color: 'bg-purple-500' },
-  { id: 'BROADBAND', name: 'Broadband', icon: Wifi, color: 'bg-cyan-500' },
-  { id: 'INSURANCE', name: 'Insurance', icon: Shield, color: 'bg-red-500' },
-  { id: 'CREDIT_CARD', name: 'Credit Card', icon: CreditCard, color: 'bg-indigo-500' },
-  { id: 'LOAN_EMI', name: 'Loan EMI', icon: Building, color: 'bg-slate-600' },
-];
-
+// European-style billers
 const billers: Record<string, string[]> = {
-  ELECTRICITY: ['BESCOM', 'TATA Power', 'Adani Electricity', 'BSES Rajdhani', 'MSEDCL'],
-  GAS: ['Indraprastha Gas', 'Mahanagar Gas', 'Gujarat Gas', 'Adani Gas'],
-  WATER: ['Delhi Jal Board', 'BWSSB Bangalore', 'MWSSB Mumbai'],
-  MOBILE: ['Jio Prepaid', 'Airtel Prepaid', 'Vi Prepaid', 'BSNL Prepaid', 'Jio Postpaid', 'Airtel Postpaid'],
-  DTH: ['Tata Play', 'Dish TV', 'Airtel Digital TV', 'D2H', 'Sun Direct'],
-  BROADBAND: ['Jio Fiber', 'Airtel Xstream', 'ACT Fibernet', 'BSNL Bharat Fiber'],
-  INSURANCE: ['LIC', 'HDFC Life', 'ICICI Prudential', 'Max Life', 'SBI Life'],
-  CREDIT_CARD: ['HDFC Bank', 'ICICI Bank', 'SBI Card', 'Axis Bank', 'Kotak Mahindra'],
-  LOAN_EMI: ['HDFC Bank', 'SBI', 'ICICI Bank', 'Axis Bank', 'Bajaj Finance'],
+  ELECTRICITY: ['Enel', 'Edison', 'A2A Energia', 'Iren', 'Hera Comm'],
+  GAS: ['ENI Gas', 'Italgas', 'Snam', 'Edison Gas'],
+  WATER: ['Acea', 'MM Milano', 'Iren Acqua'],
+  MOBILE: ['TIM', 'Vodafone Italia', 'WindTre', 'Iliad', 'Fastweb Mobile'],
+  DTH: ['Sky Italia', 'DAZN', 'TIMvision'],
+  BROADBAND: ['TIM Fibra', 'Vodafone Fibra', 'Fastweb', 'WindTre Fibra'],
+  INSURANCE: ['Generali', 'Allianz', 'UnipolSai', 'AXA Italia'],
+  CREDIT_CARD: ['UniCredit', 'Intesa Sanpaolo', 'BNL', 'Findomestic'],
+  LOAN_EMI: ['UniCredit', 'Intesa Sanpaolo', 'BNL', 'Banco BPM'],
 };
 
 const mockBillHistory: BillPayment[] = [
@@ -48,11 +38,11 @@ const mockBillHistory: BillPayment[] = [
     id: 1,
     paymentId: 'BILL20240115001',
     billCategory: 'ELECTRICITY',
-    billerName: 'BESCOM',
-    consumerNumber: 'KA1234567890',
-    billAmount: 2500,
+    billerName: 'Enel',
+    consumerNumber: 'IT1234567890',
+    billAmount: 125,
     convenienceFee: 0,
-    totalAmount: 2500,
+    totalAmount: 125,
     status: 'SUCCESS',
     paymentDate: '2024-01-15T10:30:00',
   },
@@ -60,11 +50,11 @@ const mockBillHistory: BillPayment[] = [
     id: 2,
     paymentId: 'BILL20240110002',
     billCategory: 'MOBILE',
-    billerName: 'Jio Prepaid',
-    consumerNumber: '9876543210',
-    billAmount: 599,
+    billerName: 'TIM',
+    consumerNumber: '+39 333 1234567',
+    billAmount: 29,
     convenienceFee: 0,
-    totalAmount: 599,
+    totalAmount: 29,
     status: 'SUCCESS',
     paymentDate: '2024-01-10T14:20:00',
   },
@@ -72,11 +62,11 @@ const mockBillHistory: BillPayment[] = [
     id: 3,
     paymentId: 'BILL20240105003',
     billCategory: 'DTH',
-    billerName: 'Tata Play',
-    consumerNumber: 'TP123456789',
-    billAmount: 450,
+    billerName: 'Sky Italia',
+    consumerNumber: 'SKY123456789',
+    billAmount: 45,
     convenienceFee: 0,
-    totalAmount: 450,
+    totalAmount: 45,
     status: 'SUCCESS',
     paymentDate: '2024-01-05T09:15:00',
   },
@@ -85,32 +75,32 @@ const mockBillHistory: BillPayment[] = [
 const mockAccounts: Account[] = [
   {
     id: 1,
-    accountNumber: '1001SA10000001',
+    accountNumber: 'IT60X0542811101000000123456',
     accountType: 'SAVINGS',
     balance: 58250,
     availableBalance: 58250,
-    currency: 'INR',
+    currency: 'EUR',
     status: 'ACTIVE',
-    dailyTransferLimit: 200000,
-    monthlyTransferLimit: 1000000,
-    interestRate: 3.5,
-    ifscCode: 'SMPY0001001',
-    branchName: 'Main Branch',
+    dailyTransferLimit: 50000,
+    monthlyTransferLimit: 200000,
+    interestRate: 1.5,
+    ifscCode: 'UNCRITMMXXX',
+    branchName: 'Milano Centro',
     customerId: 'CUST00000001',
     createdAt: '2024-01-15',
   },
 ];
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-IN', {
+const formatCurrency = (amount: number, locale = 'it-IT') => {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'INR',
+    currency: 'EUR',
     maximumFractionDigits: 0,
   }).format(amount);
 };
 
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleDateString('en-IN', {
+const formatDate = (dateStr: string, locale = 'it-IT') => {
+  return new Date(dateStr).toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -118,6 +108,21 @@ const formatDate = (dateStr: string) => {
 };
 
 export default function Bills() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'it' ? 'it-IT' : 'en-GB';
+  
+  const billCategories = [
+    { id: 'ELECTRICITY', name: t('bills.electricity'), icon: Zap, color: 'bg-yellow-500' },
+    { id: 'GAS', name: t('bills.gas'), icon: Flame, color: 'bg-orange-500' },
+    { id: 'WATER', name: t('bills.water'), icon: Droplets, color: 'bg-blue-500' },
+    { id: 'MOBILE', name: t('bills.mobile'), icon: Smartphone, color: 'bg-green-500' },
+    { id: 'DTH', name: t('bills.dth'), icon: Tv, color: 'bg-purple-500' },
+    { id: 'BROADBAND', name: t('bills.broadband'), icon: Wifi, color: 'bg-cyan-500' },
+    { id: 'INSURANCE', name: t('bills.insurance'), icon: Shield, color: 'bg-red-500' },
+    { id: 'CREDIT_CARD', name: t('bills.creditCard'), icon: CreditCard, color: 'bg-indigo-500' },
+    { id: 'LOAN_EMI', name: t('bills.loanEmi'), icon: Building, color: 'bg-slate-600' },
+  ];
+  
   const [step, setStep] = useState<'category' | 'biller' | 'details' | 'confirm'>('category');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedBiller, setSelectedBiller] = useState<string | null>(null);
@@ -143,8 +148,8 @@ export default function Bills() {
   };
 
   const handleFetchBill = () => {
-    // Simulate fetching bill amount
-    setAmount('2500');
+    // Simulate fetching bill amount (European price)
+    setAmount('125');
   };
 
   const handlePayBill = () => {
@@ -179,15 +184,15 @@ export default function Bills() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Bill Payments</h1>
-          <p className="text-slate-500 mt-1">Pay your bills quickly and securely</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{t('bills.title')}</h1>
+          <p className="text-slate-500 mt-1">{t('bills.subtitle')}</p>
         </div>
         <button
           onClick={() => setShowHistory(!showHistory)}
           className="btn-secondary flex items-center gap-2 w-fit"
         >
           <History className="w-4 h-4" />
-          Payment History
+          {t('bills.paymentHistory')}
         </button>
       </div>
 
@@ -195,7 +200,7 @@ export default function Bills() {
       {showHistory && (
         <div className="card animate-fade-in">
           <div className="card-header">
-            <span>Recent Bill Payments</span>
+            <span>{t('bills.recentBillPayments')}</span>
             <button
               onClick={() => setShowHistory(false)}
               className="text-slate-400 hover:text-slate-600"
@@ -219,12 +224,12 @@ export default function Bills() {
                     <div>
                       <p className="font-medium text-slate-800">{bill.billerName}</p>
                       <p className="text-sm text-slate-500">
-                        {bill.consumerNumber} • {formatDate(bill.paymentDate)}
+                        {bill.consumerNumber} • {formatDate(bill.paymentDate, locale)}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-slate-800">{formatCurrency(bill.totalAmount)}</p>
+                    <p className="font-bold text-slate-800">{formatCurrency(bill.totalAmount, locale)}</p>
                     <span className="badge badge-success text-xs">{bill.status}</span>
                   </div>
                 </div>
@@ -244,13 +249,13 @@ export default function Bills() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search bill categories..."
+                placeholder={t('bills.searchCategories')}
                 className="input-field pl-12"
               />
             </div>
           </div>
 
-          <h2 className="text-lg font-semibold text-slate-800 mb-4">Select Category</h2>
+          <h2 className="text-lg font-semibold text-slate-800 mb-4">{t('bills.selectCategory')}</h2>
           
           <div className="grid grid-cols-3 md:grid-cols-5 gap-4">
             {filteredCategories.map((category) => (
@@ -285,9 +290,9 @@ export default function Bills() {
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-slate-800">
-                  {selectedCategoryData?.name} Providers
+                  {selectedCategoryData?.name} {t('bills.providers')}
                 </h2>
-                <p className="text-sm text-slate-500">Select your service provider</p>
+                <p className="text-sm text-slate-500">{t('bills.selectProvider')}</p>
               </div>
             </div>
           </div>
@@ -336,13 +341,13 @@ export default function Bills() {
           <div className="space-y-4">
             <div>
               <label className="input-label">
-                {selectedCategory === 'MOBILE' ? 'Mobile Number' : 'Consumer/Account Number'}
+                {selectedCategory === 'MOBILE' ? t('bills.mobileNumber') : t('bills.consumerNumber')}
               </label>
               <input
                 type="text"
                 value={consumerNumber}
                 onChange={(e) => setConsumerNumber(e.target.value)}
-                placeholder={selectedCategory === 'MOBILE' ? 'Enter 10-digit mobile number' : 'Enter consumer number'}
+                placeholder={selectedCategory === 'MOBILE' ? t('bills.enterMobileNumber') : t('bills.enterConsumerNumber')}
                 className="input-field"
               />
             </div>
@@ -353,30 +358,30 @@ export default function Bills() {
                 disabled={!consumerNumber}
                 className="btn-primary w-full"
               >
-                Fetch Bill Details
+                {t('bills.fetchBill')}
               </button>
             ) : (
               <>
                 {/* Bill Details Card */}
                 <div className="bg-slate-50 rounded-xl p-4 space-y-3 animate-fade-in">
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Bill Amount</span>
-                    <span className="font-bold text-slate-800">{formatCurrency(Number(amount))}</span>
+                    <span className="text-slate-500">{t('bills.billAmount')}</span>
+                    <span className="font-bold text-slate-800">{formatCurrency(Number(amount), locale)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Convenience Fee</span>
-                    <span className="font-medium text-green-600">Free</span>
+                    <span className="text-slate-500">{t('bills.convenienceFee')}</span>
+                    <span className="font-medium text-green-600">{t('bills.free')}</span>
                   </div>
                   <hr className="border-slate-200" />
                   <div className="flex justify-between text-lg">
-                    <span className="font-semibold text-slate-800">Total Payable</span>
-                    <span className="font-bold text-primary-600">{formatCurrency(Number(amount))}</span>
+                    <span className="font-semibold text-slate-800">{t('bills.totalPayable')}</span>
+                    <span className="font-bold text-primary-600">{formatCurrency(Number(amount), locale)}</span>
                   </div>
                 </div>
 
                 {/* Pay From */}
                 <div>
-                  <label className="input-label">Pay From</label>
+                  <label className="input-label">{t('bills.payFrom')}</label>
                   <div className="p-4 border border-slate-200 rounded-xl bg-slate-50">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -384,11 +389,11 @@ export default function Bills() {
                           <Building className="w-5 h-5 text-green-600" />
                         </div>
                         <div>
-                          <p className="font-medium text-slate-800">Savings Account</p>
+                          <p className="font-medium text-slate-800">{t('bills.savingsAccount')}</p>
                           <p className="text-sm text-slate-500">{mockAccounts[0].accountNumber}</p>
                         </div>
                       </div>
-                      <p className="font-bold text-slate-800">{formatCurrency(mockAccounts[0].balance)}</p>
+                      <p className="font-bold text-slate-800">{formatCurrency(mockAccounts[0].balance, locale)}</p>
                     </div>
                   </div>
                 </div>
@@ -397,7 +402,7 @@ export default function Bills() {
                   onClick={() => setStep('confirm')}
                   className="btn-primary w-full flex items-center justify-center gap-2"
                 >
-                  Continue to Pay
+                  {t('bills.continueToPay')}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </>
@@ -410,7 +415,7 @@ export default function Bills() {
       {step === 'confirm' && (
         <div className="card animate-fade-in">
           <h2 className="text-lg font-semibold text-slate-800 mb-6 text-center">
-            Confirm Bill Payment
+            {t('bills.confirmBillPayment')}
           </h2>
 
           <div className="flex justify-center mb-8">
@@ -425,28 +430,28 @@ export default function Bills() {
 
           <div className="bg-slate-50 rounded-xl p-4 space-y-3">
             <div className="flex justify-between">
-              <span className="text-slate-500">Consumer Number</span>
+              <span className="text-slate-500">{t('bills.consumerNumber')}</span>
               <span className="font-medium text-slate-800">{consumerNumber}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Bill Amount</span>
-              <span className="font-medium text-slate-800">{formatCurrency(Number(amount))}</span>
+              <span className="text-slate-500">{t('bills.billAmount')}</span>
+              <span className="font-medium text-slate-800">{formatCurrency(Number(amount), locale)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">From Account</span>
+              <span className="text-slate-500">{t('bills.fromAccount')}</span>
               <span className="font-medium text-slate-800">{mockAccounts[0].accountNumber}</span>
             </div>
             <hr className="border-slate-200" />
             <div className="flex justify-between text-lg">
-              <span className="font-semibold text-slate-800">Total Amount</span>
-              <span className="font-bold text-primary-600">{formatCurrency(Number(amount))}</span>
+              <span className="font-semibold text-slate-800">{t('bills.totalAmount')}</span>
+              <span className="font-bold text-primary-600">{formatCurrency(Number(amount), locale)}</span>
             </div>
           </div>
 
           <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-xl mt-4">
             <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-blue-800">
-              Payment will be processed instantly. Please ensure the details are correct.
+              {t('bills.paymentNotice')}
             </p>
           </div>
 
@@ -455,13 +460,13 @@ export default function Bills() {
               onClick={() => setStep('details')}
               className="btn-secondary flex-1"
             >
-              Back
+              {t('bills.back')}
             </button>
             <button
               onClick={handlePayBill}
               className="btn-primary flex-1 flex items-center justify-center gap-2"
             >
-              Pay {formatCurrency(Number(amount))}
+              {t('bills.pay')} {formatCurrency(Number(amount), locale)}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -472,11 +477,11 @@ export default function Bills() {
       <Modal
         isOpen={showPinModal}
         onClose={() => setShowPinModal(false)}
-        title="Enter Transaction PIN"
+        title={t('bills.enterTransactionPin')}
       >
         <div className="space-y-4">
           <p className="text-slate-600">
-            Enter your 4-digit transaction PIN to authorize this payment.
+            {t('bills.pinInstructions')}
           </p>
           
           <div className="flex justify-center gap-3">
@@ -500,7 +505,7 @@ export default function Bills() {
             ))}
           </div>
 
-          <p className="text-sm text-slate-500 text-center">Demo PIN: 1234</p>
+          <p className="text-sm text-slate-500 text-center">{t('bills.demoPin')}</p>
 
           <button
             onClick={confirmPayment}
@@ -510,10 +515,10 @@ export default function Bills() {
             {processing ? (
               <>
                 <LoadingSpinner size="sm" />
-                Processing...
+                {t('bills.processing')}
               </>
             ) : (
-              'Confirm Payment'
+              t('bills.confirmPayment')
             )}
           </button>
         </div>
@@ -523,7 +528,7 @@ export default function Bills() {
       <Modal
         isOpen={showSuccessModal}
         onClose={resetForm}
-        title="Payment Successful"
+        title={t('bills.paymentSuccess')}
       >
         <div className="text-center space-y-4">
           <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto">
@@ -531,33 +536,33 @@ export default function Bills() {
           </div>
           
           <div>
-            <p className="text-2xl font-bold text-slate-800">{formatCurrency(Number(amount))}</p>
+            <p className="text-2xl font-bold text-slate-800">{formatCurrency(Number(amount), locale)}</p>
             <p className="text-slate-500 mt-1">
-              Paid to {selectedBiller}
+              {t('bills.paidTo')} {selectedBiller}
             </p>
           </div>
 
           <div className="bg-slate-50 rounded-xl p-4 text-left space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">Transaction ID</span>
+              <span className="text-slate-500">{t('bills.transactionId')}</span>
               <span className="font-mono text-slate-800">BILL{Date.now()}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">Date & Time</span>
-              <span className="text-slate-800">{new Date().toLocaleString()}</span>
+              <span className="text-slate-500">{t('bills.dateTime')}</span>
+              <span className="text-slate-800">{new Date().toLocaleString(locale)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-500">Consumer Number</span>
+              <span className="text-slate-500">{t('bills.consumerNumber')}</span>
               <span className="text-slate-800">{consumerNumber}</span>
             </div>
           </div>
 
           <div className="flex gap-3">
             <button onClick={resetForm} className="btn-secondary flex-1">
-              Pay Another Bill
+              {t('bills.payAnotherBill')}
             </button>
             <button onClick={resetForm} className="btn-primary flex-1">
-              Done
+              {t('bills.done')}
             </button>
           </div>
         </div>

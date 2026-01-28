@@ -99,8 +99,7 @@ const formatCurrency = (amount: number, locale = 'it-IT') => {
 
 
 export default function Beneficiaries() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'it' ? 'it-IT' : 'en-GB';
+  const { t } = useTranslation();
   const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>(mockBeneficiaries);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);

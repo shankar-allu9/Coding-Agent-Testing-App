@@ -17,7 +17,7 @@ export default function Layout() {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main content */}
-      <div className="lg:ml-72 min-h-screen pb-20 lg:pb-0">
+      <div className="lg:ml-72 min-h-screen flex flex-col pb-20 lg:pb-0">
         <Header
           onMenuClick={() => setSidebarOpen(true)}
           customerName={customerName}
@@ -25,7 +25,7 @@ export default function Layout() {
         />
         
         {/* Page content */}
-        <main className="p-4 md:p-6 lg:p-8">
+        <main className="flex-1 p-4 md:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   Plus,
@@ -12,16 +13,16 @@ import {
 import { Modal, LoadingSpinner } from '../components/common';
 import type { ScheduledPayment, Account, Beneficiary } from '../types';
 
-// Mock data
+// Mock data - European/Italian format
 const mockScheduledPayments: ScheduledPayment[] = [
   {
     id: 1,
     scheduleId: 'SCH00001',
     paymentType: 'TRANSFER',
-    amount: 25000,
+    amount: 850,
     frequency: 'MONTHLY',
     nextExecutionDate: '2024-02-01',
-    beneficiaryName: 'Rent - Landlord',
+    beneficiaryName: 'Affitto - Proprietario',
     status: 'ACTIVE',
     totalExecutions: 12,
     completedExecutions: 1,
@@ -30,10 +31,10 @@ const mockScheduledPayments: ScheduledPayment[] = [
     id: 2,
     scheduleId: 'SCH00002',
     paymentType: 'TRANSFER',
-    amount: 5000,
+    amount: 300,
     frequency: 'MONTHLY',
     nextExecutionDate: '2024-02-05',
-    beneficiaryName: 'Mom - SBI',
+    beneficiaryName: 'Mamma - UniCredit',
     status: 'ACTIVE',
     totalExecutions: 0,
     completedExecutions: 3,
@@ -42,10 +43,10 @@ const mockScheduledPayments: ScheduledPayment[] = [
     id: 3,
     scheduleId: 'SCH00003',
     paymentType: 'BILL',
-    amount: 599,
+    amount: 29.99,
     frequency: 'MONTHLY',
     nextExecutionDate: '2024-02-10',
-    beneficiaryName: 'Jio Postpaid',
+    beneficiaryName: 'TIM Mobile',
     status: 'ACTIVE',
     totalExecutions: 0,
     completedExecutions: 6,
@@ -54,10 +55,10 @@ const mockScheduledPayments: ScheduledPayment[] = [
     id: 4,
     scheduleId: 'SCH00004',
     paymentType: 'TRANSFER',
-    amount: 10000,
+    amount: 500,
     frequency: 'ONE_TIME',
     nextExecutionDate: '2024-02-15',
-    beneficiaryName: 'Jane Smith',
+    beneficiaryName: 'Giulia Bianchi',
     status: 'PAUSED',
     totalExecutions: 1,
     completedExecutions: 0,
@@ -67,56 +68,47 @@ const mockScheduledPayments: ScheduledPayment[] = [
 const mockAccounts: Account[] = [
   {
     id: 1,
-    accountNumber: '1001SA10000001',
+    accountNumber: 'IT60X0542811101000000123456',
     accountType: 'SAVINGS',
-    balance: 58250,
-    availableBalance: 58250,
-    currency: 'INR',
+    balance: 45750,
+    availableBalance: 45750,
+    currency: 'EUR',
     status: 'ACTIVE',
-    dailyTransferLimit: 200000,
-    monthlyTransferLimit: 1000000,
-    interestRate: 3.5,
-    ifscCode: 'SMPY0001001',
-    branchName: 'Main Branch',
+    dailyTransferLimit: 50000,
+    monthlyTransferLimit: 250000,
+    interestRate: 2.5,
+    ifscCode: 'UNCRITMMXXX',
+    branchName: 'Milano Centro',
     customerId: 'CUST00000001',
     createdAt: '2024-01-15',
   },
 ];
 
 const mockBeneficiaries: Beneficiary[] = [
-  { id: 1, beneficiaryId: 'BEN00001', nickname: 'Jane - Savings', accountNumber: '1001SA20000001', accountHolderName: 'Jane Smith', bankName: 'SmartPay Bank', ifscCode: 'SMPY0001001', beneficiaryType: 'INTERNAL', isVerified: true, isActive: true, dailyLimit: 100000, createdAt: '2024-01-10' },
-  { id: 2, beneficiaryId: 'BEN00002', nickname: 'Mike - HDFC', accountNumber: '5020123456789', accountHolderName: 'Mike Wilson', bankName: 'HDFC Bank', ifscCode: 'HDFC0001234', beneficiaryType: 'EXTERNAL', isVerified: true, isActive: true, dailyLimit: 200000, createdAt: '2024-01-12' },
-  { id: 3, beneficiaryId: 'BEN00003', nickname: 'Mom - SBI', accountNumber: '38912345678', accountHolderName: 'Mary Doe', bankName: 'State Bank of India', ifscCode: 'SBIN0001234', beneficiaryType: 'EXTERNAL', isVerified: true, isActive: true, dailyLimit: 100000, createdAt: '2024-01-08' },
+  { id: 1, beneficiaryId: 'BEN00001', nickname: 'Giulia - Intesa', accountNumber: 'IT60X0306901000100000123456', accountHolderName: 'Giulia Bianchi', bankName: 'Intesa Sanpaolo', ifscCode: 'BCITITMM', beneficiaryType: 'EXTERNAL', isVerified: true, isActive: true, dailyLimit: 10000, createdAt: '2024-01-10' },
+  { id: 2, beneficiaryId: 'BEN00002', nickname: 'Luca - BNL', accountNumber: 'IT60X0100503200000000123456', accountHolderName: 'Luca Ferrari', bankName: 'BNL', ifscCode: 'BNLIITRR', beneficiaryType: 'EXTERNAL', isVerified: true, isActive: true, dailyLimit: 25000, createdAt: '2024-01-12' },
+  { id: 3, beneficiaryId: 'BEN00003', nickname: 'Mamma - UniCredit', accountNumber: 'IT60X0542811101000000789012', accountHolderName: 'Maria Rossi', bankName: 'UniCredit', ifscCode: 'UNCRITMMXXX', beneficiaryType: 'INTERNAL', isVerified: true, isActive: true, dailyLimit: 15000, createdAt: '2024-01-08' },
 ];
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-IN', {
+const formatCurrency = (amount: number, locale: string = 'it-IT') => {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
+    currency: 'EUR',
+    minimumFractionDigits: 2,
   }).format(amount);
 };
 
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleDateString('en-IN', {
+const formatDate = (dateStr: string, locale: string = 'it-IT') => {
+  return new Date(dateStr).toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
 };
 
-const getFrequencyLabel = (freq: string) => {
-  switch (freq) {
-    case 'ONE_TIME': return 'One Time';
-    case 'WEEKLY': return 'Weekly';
-    case 'MONTHLY': return 'Monthly';
-    case 'QUARTERLY': return 'Quarterly';
-    case 'YEARLY': return 'Yearly';
-    default: return freq;
-  }
-};
-
 export default function ScheduledPayments() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'it' ? 'it-IT' : 'en-GB';
   const [payments, setPayments] = useState<ScheduledPayment[]>(mockScheduledPayments);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -140,6 +132,17 @@ export default function ScheduledPayments() {
     if (filter === 'paused') return payment.status === 'PAUSED';
     return true;
   });
+  
+  const getFrequencyLabel = (freq: string) => {
+    switch (freq) {
+      case 'ONE_TIME': return t('scheduled.frequencies.once');
+      case 'WEEKLY': return t('scheduled.frequencies.weekly');
+      case 'MONTHLY': return t('scheduled.frequencies.monthly');
+      case 'QUARTERLY': return t('scheduled.frequencies.quarterly');
+      case 'YEARLY': return t('scheduled.frequencies.yearly');
+      default: return freq;
+    }
+  };
 
   const handleToggleStatus = (id: number) => {
     setPayments(
@@ -198,39 +201,39 @@ export default function ScheduledPayments() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">Scheduled Payments</h1>
-          <p className="text-slate-500 mt-1">Automate your recurring payments</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{t('scheduled.title')}</h1>
+          <p className="text-slate-500 mt-1">{t('scheduled.subtitle')}</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
           className="btn-primary flex items-center gap-2 w-fit"
         >
           <Plus className="w-4 h-4" />
-          Schedule Payment
+          {t('scheduled.addNew')}
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="stat-card">
-          <p className="text-sm text-slate-500">Total Scheduled</p>
+          <p className="text-sm text-slate-500">{t('scheduled.totalScheduled')}</p>
           <p className="text-2xl font-bold text-slate-800 mt-1">{payments.length}</p>
         </div>
         <div className="stat-card">
-          <p className="text-sm text-slate-500">Active</p>
+          <p className="text-sm text-slate-500">{t('scheduled.active')}</p>
           <p className="text-2xl font-bold text-green-600 mt-1">
             {payments.filter((p) => p.status === 'ACTIVE').length}
           </p>
         </div>
         <div className="stat-card">
-          <p className="text-sm text-slate-500">Paused</p>
+          <p className="text-sm text-slate-500">{t('scheduled.paused')}</p>
           <p className="text-2xl font-bold text-amber-600 mt-1">
             {payments.filter((p) => p.status === 'PAUSED').length}
           </p>
         </div>
         <div className="stat-card">
-          <p className="text-sm text-slate-500">This Month Total</p>
-          <p className="text-2xl font-bold text-primary-600 mt-1">{formatCurrency(upcomingTotal)}</p>
+          <p className="text-sm text-slate-500">{t('scheduled.thisMonthTotal')}</p>
+          <p className="text-2xl font-bold text-primary-600 mt-1">{formatCurrency(upcomingTotal, locale)}</p>
         </div>
       </div>
 
@@ -246,7 +249,7 @@ export default function ScheduledPayments() {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+            {f === 'all' ? t('scheduled.all') : f === 'active' ? t('scheduled.active') : t('scheduled.paused')}
           </button>
         ))}
       </div>
@@ -256,12 +259,12 @@ export default function ScheduledPayments() {
         {filteredPayments.length === 0 ? (
           <div className="text-center py-12">
             <Calendar className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500">No scheduled payments found</p>
+            <p className="text-slate-500">{t('scheduled.noScheduled')}</p>
             <button
               onClick={() => setShowAddModal(true)}
               className="btn-primary mt-4"
             >
-              Schedule Your First Payment
+              {t('scheduled.scheduleFirstPayment')}
             </button>
           </div>
         ) : (
@@ -293,15 +296,15 @@ export default function ScheduledPayments() {
                       <span className={`badge text-xs ${
                         payment.status === 'ACTIVE' ? 'badge-success' : 'badge-warning'
                       }`}>
-                        {payment.status}
+                        {payment.status === 'ACTIVE' ? t('common.active') : t('scheduled.paused')}
                       </span>
                     </div>
                     <p className="text-sm text-slate-500 mt-0.5">
-                      {getFrequencyLabel(payment.frequency)} • Next: {formatDate(payment.nextExecutionDate)}
+                      {getFrequencyLabel(payment.frequency)} • {t('scheduled.next')}: {formatDate(payment.nextExecutionDate, locale)}
                     </p>
                     {payment.completedExecutions > 0 && (
                       <p className="text-xs text-slate-400 mt-1">
-                        {payment.completedExecutions} payments completed
+                        {payment.completedExecutions} {t('scheduled.paymentsCompleted')}
                       </p>
                     )}
                   </div>
@@ -309,7 +312,7 @@ export default function ScheduledPayments() {
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <p className="text-xl font-bold text-slate-800">{formatCurrency(payment.amount)}</p>
+                    <p className="text-xl font-bold text-slate-800">{formatCurrency(payment.amount, locale)}</p>
                     <p className="text-xs text-slate-500">{payment.paymentType}</p>
                   </div>
 
@@ -335,12 +338,12 @@ export default function ScheduledPayments() {
                             {payment.status === 'ACTIVE' ? (
                               <>
                                 <Pause className="w-4 h-4" />
-                                Pause
+                                {t('scheduled.pause')}
                               </>
                             ) : (
                               <>
                                 <Play className="w-4 h-4" />
-                                Resume
+                                {t('scheduled.resume')}
                               </>
                             )}
                           </button>
@@ -353,7 +356,7 @@ export default function ScheduledPayments() {
                             className="w-full text-left px-4 py-3 hover:bg-red-50 flex items-center gap-2 text-red-600"
                           >
                             <Trash2 className="w-4 h-4" />
-                            Cancel Schedule
+                            {t('scheduled.cancelSchedule')}
                           </button>
                         </div>
                       </>
@@ -370,31 +373,31 @@ export default function ScheduledPayments() {
       <Modal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
-        title="Schedule New Payment"
+        title={t('scheduled.scheduleNewPayment')}
         size="lg"
       >
         <div className="space-y-4">
           <div>
-            <label className="input-label">From Account</label>
+            <label className="input-label">{t('scheduled.fromAccount')}</label>
             <div className="p-4 border border-slate-200 rounded-xl bg-slate-50">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium text-slate-800">Savings Account</p>
+                  <p className="font-medium text-slate-800">{t('accounts.types.savings')}</p>
                   <p className="text-sm text-slate-500">{mockAccounts[0].accountNumber}</p>
                 </div>
-                <p className="font-bold text-slate-800">{formatCurrency(mockAccounts[0].balance)}</p>
+                <p className="font-bold text-slate-800">{formatCurrency(mockAccounts[0].balance, locale)}</p>
               </div>
             </div>
           </div>
 
           <div>
-            <label className="input-label">Select Beneficiary</label>
+            <label className="input-label">{t('scheduled.selectBeneficiary')}</label>
             <select
               value={formData.beneficiaryId}
               onChange={(e) => setFormData({ ...formData, beneficiaryId: e.target.value })}
               className="input-field"
             >
-              <option value="">Choose a beneficiary</option>
+              <option value="">{t('scheduled.chooseBeneficiary')}</option>
               {mockBeneficiaries.map((ben) => (
                 <option key={ben.beneficiaryId} value={ben.beneficiaryId}>
                   {ben.nickname} - {ben.bankName}
@@ -404,9 +407,9 @@ export default function ScheduledPayments() {
           </div>
 
           <div>
-            <label className="input-label">Amount</label>
+            <label className="input-label">{t('scheduled.amount')}</label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-semibold">₹</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-semibold">€</span>
               <input
                 type="number"
                 value={formData.amount}
@@ -418,23 +421,23 @@ export default function ScheduledPayments() {
           </div>
 
           <div>
-            <label className="input-label">Frequency</label>
+            <label className="input-label">{t('scheduled.frequency')}</label>
             <select
               value={formData.frequency}
               onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
               className="input-field"
             >
-              <option value="ONE_TIME">One Time</option>
-              <option value="WEEKLY">Weekly</option>
-              <option value="MONTHLY">Monthly</option>
-              <option value="QUARTERLY">Quarterly</option>
-              <option value="YEARLY">Yearly</option>
+              <option value="ONE_TIME">{t('scheduled.frequencies.once')}</option>
+              <option value="WEEKLY">{t('scheduled.frequencies.weekly')}</option>
+              <option value="MONTHLY">{t('scheduled.frequencies.monthly')}</option>
+              <option value="QUARTERLY">{t('scheduled.frequencies.quarterly')}</option>
+              <option value="YEARLY">{t('scheduled.frequencies.yearly')}</option>
             </select>
           </div>
 
           <div>
             <label className="input-label">
-              {formData.frequency === 'ONE_TIME' ? 'Payment Date' : 'Start Date'}
+              {formData.frequency === 'ONE_TIME' ? t('scheduled.paymentDate') : t('scheduled.startDate')}
             </label>
             <input
               type="date"
@@ -446,12 +449,12 @@ export default function ScheduledPayments() {
           </div>
 
           <div>
-            <label className="input-label">Remarks (Optional)</label>
+            <label className="input-label">{t('scheduled.remarks')}</label>
             <input
               type="text"
               value={formData.remarks}
               onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-              placeholder="Add a note"
+              placeholder={t('scheduled.addNote')}
               className="input-field"
             />
           </div>
@@ -459,7 +462,7 @@ export default function ScheduledPayments() {
           <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-xl">
             <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-blue-800">
-              Scheduled payments will be executed automatically on the specified date. Ensure sufficient balance in your account.
+              {t('scheduled.schedulingNote')}
             </p>
           </div>
 
@@ -468,7 +471,7 @@ export default function ScheduledPayments() {
               onClick={() => setShowAddModal(false)}
               className="btn-secondary flex-1"
             >
-              Cancel
+              {t('scheduled.cancel')}
             </button>
             <button
               onClick={handleAddPayment}
@@ -483,10 +486,10 @@ export default function ScheduledPayments() {
               {processing ? (
                 <>
                   <LoadingSpinner size="sm" />
-                  Scheduling...
+                  {t('scheduled.scheduling')}
                 </>
               ) : (
-                'Schedule Payment'
+                t('scheduled.addNew')
               )}
             </button>
           </div>
@@ -497,7 +500,7 @@ export default function ScheduledPayments() {
       <Modal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
-        title="Cancel Scheduled Payment"
+        title={t('scheduled.cancelSchedule')}
         size="sm"
       >
         <div className="space-y-4">
@@ -508,13 +511,13 @@ export default function ScheduledPayments() {
             <div>
               <p className="font-semibold text-slate-800">{selectedPayment?.beneficiaryName}</p>
               <p className="text-sm text-slate-500">
-                {formatCurrency(selectedPayment?.amount || 0)} • {getFrequencyLabel(selectedPayment?.frequency || '')}
+                {formatCurrency(selectedPayment?.amount || 0, locale)} • {getFrequencyLabel(selectedPayment?.frequency || '')}
               </p>
             </div>
           </div>
 
           <p className="text-slate-600">
-            Are you sure you want to cancel this scheduled payment? No future payments will be made.
+            {t('scheduled.cancelConfirmation')}
           </p>
 
           <div className="flex gap-3">
@@ -522,13 +525,13 @@ export default function ScheduledPayments() {
               onClick={() => setShowDeleteModal(false)}
               className="btn-secondary flex-1"
             >
-              Keep Schedule
+              {t('scheduled.keepSchedule')}
             </button>
             <button
               onClick={handleDelete}
               className="btn-danger flex-1"
             >
-              Cancel Schedule
+              {t('scheduled.cancelSchedule')}
             </button>
           </div>
         </div>

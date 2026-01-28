@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Wallet,
   Eye,
@@ -15,37 +16,37 @@ import {
 } from 'lucide-react';
 import type { Account, Transaction } from '../types';
 
-// Mock data
+// Mock data - European/Italian format
 const mockAccounts: Account[] = [
   {
     id: 1,
-    accountNumber: '1001SA10000001',
+    accountNumber: 'IT60X0542811101000000123456',
     accountType: 'SAVINGS',
-    balance: 58250,
-    availableBalance: 58250,
-    currency: 'INR',
+    balance: 45750,
+    availableBalance: 45750,
+    currency: 'EUR',
     status: 'ACTIVE',
-    dailyTransferLimit: 200000,
-    monthlyTransferLimit: 1000000,
-    interestRate: 3.5,
-    ifscCode: 'SMPY0001001',
-    branchName: 'Main Branch, Mumbai',
+    dailyTransferLimit: 50000,
+    monthlyTransferLimit: 250000,
+    interestRate: 2.5,
+    ifscCode: 'UNCRITMMXXX',
+    branchName: 'Milano Centro',
     customerId: 'CUST00000001',
     createdAt: '2024-01-15',
   },
   {
     id: 2,
-    accountNumber: '1001CA10000002',
+    accountNumber: 'IT60X0542811101000000654321',
     accountType: 'CURRENT',
-    balance: 245500,
-    availableBalance: 245500,
-    currency: 'INR',
+    balance: 125500,
+    availableBalance: 125500,
+    currency: 'EUR',
     status: 'ACTIVE',
-    dailyTransferLimit: 500000,
-    monthlyTransferLimit: 5000000,
+    dailyTransferLimit: 100000,
+    monthlyTransferLimit: 500000,
     interestRate: 0,
-    ifscCode: 'SMPY0001001',
-    branchName: 'Main Branch, Mumbai',
+    ifscCode: 'UNCRITMMXXX',
+    branchName: 'Milano Centro',
     customerId: 'CUST00000001',
     createdAt: '2024-01-15',
   },
@@ -56,15 +57,15 @@ const mockTransactions: Transaction[] = [
     id: 1,
     transactionId: 'TXN20240115001',
     transactionType: 'CREDIT',
-    amount: 50000,
-    currency: 'INR',
+    amount: 3500,
+    currency: 'EUR',
     status: 'SUCCESS',
-    description: 'Salary Credit - January',
+    description: 'Stipendio - Gennaio',
     fromAccount: '',
-    toAccount: '1001SA10000001',
-    beneficiaryName: 'ABC Technologies Pvt Ltd',
-    paymentMode: 'NEFT',
-    utrNumber: 'UTR123456789012345',
+    toAccount: 'IT60X0542811101000000123456',
+    beneficiaryName: 'ABC Technologies Srl',
+    paymentMode: 'SEPA',
+    utrNumber: 'SEPA123456789012345',
     transactionDate: '2024-01-15T10:30:00',
     completedAt: '2024-01-15T10:30:00',
   },
@@ -72,15 +73,15 @@ const mockTransactions: Transaction[] = [
     id: 2,
     transactionId: 'TXN20240116002',
     transactionType: 'DEBIT',
-    amount: 5000,
-    currency: 'INR',
+    amount: 500,
+    currency: 'EUR',
     status: 'SUCCESS',
-    description: 'Fund Transfer to Jane Smith',
-    fromAccount: '1001SA10000001',
-    toAccount: '1001SA20000001',
-    beneficiaryName: 'Jane Smith',
-    paymentMode: 'IMPS',
-    utrNumber: 'UTR987654321098765',
+    description: 'Bonifico a Giulia Bianchi',
+    fromAccount: 'IT60X0542811101000000123456',
+    toAccount: 'IT60X0306901000100000123456',
+    beneficiaryName: 'Giulia Bianchi',
+    paymentMode: 'SEPA INSTANT',
+    utrNumber: 'SEPAINST987654321',
     transactionDate: '2024-01-16T14:00:00',
     completedAt: '2024-01-16T14:00:00',
   },
@@ -88,14 +89,14 @@ const mockTransactions: Transaction[] = [
     id: 3,
     transactionId: 'TXN20240117003',
     transactionType: 'DEBIT',
-    amount: 2500,
-    currency: 'INR',
+    amount: 125,
+    currency: 'EUR',
     status: 'SUCCESS',
-    description: 'Electricity Bill Payment',
-    fromAccount: '1001SA10000001',
+    description: 'Bolletta Enel Energia',
+    fromAccount: 'IT60X0542811101000000123456',
     toAccount: '',
-    beneficiaryName: 'BESCOM',
-    paymentMode: 'INTERNAL',
+    beneficiaryName: 'Enel Energia',
+    paymentMode: 'SEPA DD',
     utrNumber: 'BILL123456789',
     transactionDate: '2024-01-17T09:15:00',
     completedAt: '2024-01-17T09:15:00',
@@ -104,14 +105,14 @@ const mockTransactions: Transaction[] = [
     id: 4,
     transactionId: 'TXN20240118004',
     transactionType: 'DEBIT',
-    amount: 15000,
-    currency: 'INR',
+    amount: 89,
+    currency: 'EUR',
     status: 'PENDING',
-    description: 'Online Shopping - Amazon',
-    fromAccount: '1001SA10000001',
+    description: 'Acquisto Online - Amazon',
+    fromAccount: 'IT60X0542811101000000123456',
     toAccount: 'AMAZON-PAY',
-    beneficiaryName: 'Amazon Pay',
-    paymentMode: 'UPI',
+    beneficiaryName: 'Amazon EU',
+    paymentMode: 'CARTA',
     utrNumber: '',
     transactionDate: '2024-01-18T16:45:00',
     completedAt: '',
@@ -120,38 +121,38 @@ const mockTransactions: Transaction[] = [
     id: 5,
     transactionId: 'TXN20240119005',
     transactionType: 'CREDIT',
-    amount: 25000,
-    currency: 'INR',
+    amount: 450,
+    currency: 'EUR',
     status: 'SUCCESS',
-    description: 'Refund - Flight Booking',
-    fromAccount: 'MAKEMYTRIP',
-    toAccount: '1001SA10000001',
-    beneficiaryName: 'MakeMyTrip',
-    paymentMode: 'NEFT',
-    utrNumber: 'UTR456789012345678',
+    description: 'Rimborso - Prenotazione Volo',
+    fromAccount: 'VOLAGRATIS',
+    toAccount: 'IT60X0542811101000000123456',
+    beneficiaryName: 'Volagratis',
+    paymentMode: 'SEPA',
+    utrNumber: 'SEPA456789012345678',
     transactionDate: '2024-01-19T11:20:00',
     completedAt: '2024-01-19T11:20:00',
   },
 ];
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-IN', {
+const formatCurrency = (amount: number, locale: string = 'it-IT') => {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
+    currency: 'EUR',
+    minimumFractionDigits: 2,
   }).format(amount);
 };
 
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleDateString('en-IN', {
+const formatDate = (dateStr: string, locale: string = 'it-IT') => {
+  return new Date(dateStr).toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
 };
 
-const formatTime = (dateStr: string) => {
-  return new Date(dateStr).toLocaleTimeString('en-IN', {
+const formatTime = (dateStr: string, locale: string = 'it-IT') => {
+  return new Date(dateStr).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -159,9 +160,12 @@ const formatTime = (dateStr: string) => {
 
 export default function Accounts() {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [showBalance, setShowBalance] = useState(true);
   const [selectedAccount, setSelectedAccount] = useState<Account>(mockAccounts[0]);
   const [copied, setCopied] = useState(false);
+  
+  const locale = i18n.language === 'it' ? 'it-IT' : 'en-GB';
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -183,18 +187,28 @@ export default function Accounts() {
         return 'from-slate-500 to-slate-600';
     }
   };
+  
+  const getAccountTypeLabel = (type: string) => {
+    switch (type) {
+      case 'SAVINGS': return t('accounts.types.savings');
+      case 'CURRENT': return t('accounts.types.current');
+      case 'SALARY': return t('accounts.types.salary');
+      case 'FIXED_DEPOSIT': return t('accounts.types.fd');
+      default: return type;
+    }
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">My Accounts</h1>
-          <p className="text-slate-500 mt-1">Manage your bank accounts and transactions</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{t('accounts.title')}</h1>
+          <p className="text-slate-500 mt-1">{t('accounts.subtitle')}</p>
         </div>
         <button className="btn-primary flex items-center gap-2 w-fit">
           <Download className="w-4 h-4" />
-          Download Statement
+          {t('accounts.downloadStatement')}
         </button>
       </div>
 
@@ -233,9 +247,7 @@ export default function Accounts() {
                     <Wallet className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="font-semibold">
-                      {account.accountType.charAt(0) + account.accountType.slice(1).toLowerCase()}
-                    </p>
+                    <p className="font-semibold">{getAccountTypeLabel(account.accountType)}</p>
                     <p className="text-sm opacity-80">{account.branchName}</p>
                   </div>
                 </div>
@@ -251,19 +263,19 @@ export default function Accounts() {
               </div>
 
               <div className="mb-6">
-                <p className="text-sm opacity-80 mb-1">Available Balance</p>
+                <p className="text-sm opacity-80 mb-1">{t('accounts.availableBalance')}</p>
                 <p className="text-3xl font-bold">
-                  {showBalance ? formatCurrency(account.balance) : '₹ ••••••'}
+                  {showBalance ? formatCurrency(account.balance, locale) : '€ ••••••'}
                 </p>
               </div>
 
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-xs opacity-60 mb-1">Account Number</p>
-                  <p className="font-mono tracking-wider">{account.accountNumber}</p>
+                  <p className="text-xs opacity-60 mb-1">IBAN</p>
+                  <p className="font-mono tracking-wider text-sm">{account.accountNumber.slice(0, 15)}...</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs opacity-60 mb-1">IFSC Code</p>
+                  <p className="text-xs opacity-60 mb-1">BIC/SWIFT</p>
                   <p className="font-mono">{account.ifscCode}</p>
                 </div>
               </div>
@@ -277,14 +289,14 @@ export default function Accounts() {
         {/* Account Details */}
         <div className="card">
           <div className="card-header">
-            <span>Account Details</span>
+            <span>{t('accounts.accountDetails')}</span>
           </div>
 
           <div className="space-y-4">
             <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-500 text-sm">Account Number</span>
+              <span className="text-slate-500 text-sm">IBAN</span>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-slate-800">{selectedAccount.accountNumber}</span>
+                <span className="font-mono text-slate-800 text-xs">{selectedAccount.accountNumber}</span>
                 <button
                   onClick={() => copyToClipboard(selectedAccount.accountNumber)}
                   className="p-1 hover:bg-slate-100 rounded"
@@ -299,14 +311,14 @@ export default function Accounts() {
             </div>
 
             <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-500 text-sm">Account Type</span>
+              <span className="text-slate-500 text-sm">{t('accounts.accountType')}</span>
               <span className="font-medium text-slate-800">
-                {selectedAccount.accountType.charAt(0) + selectedAccount.accountType.slice(1).toLowerCase()}
+                {getAccountTypeLabel(selectedAccount.accountType)}
               </span>
             </div>
 
             <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-500 text-sm">IFSC Code</span>
+              <span className="text-slate-500 text-sm">BIC/SWIFT</span>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-slate-800">{selectedAccount.ifscCode}</span>
                 <button
@@ -319,24 +331,24 @@ export default function Accounts() {
             </div>
 
             <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-500 text-sm">Branch</span>
+              <span className="text-slate-500 text-sm">{t('accounts.branch')}</span>
               <span className="text-slate-800">{selectedAccount.branchName}</span>
             </div>
 
             <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-500 text-sm">Interest Rate</span>
+              <span className="text-slate-500 text-sm">{t('accounts.interestRate')}</span>
               <span className="font-medium text-green-600">{selectedAccount.interestRate}% p.a.</span>
             </div>
 
             <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-500 text-sm">Daily Limit</span>
-              <span className="text-slate-800">{formatCurrency(selectedAccount.dailyTransferLimit)}</span>
+              <span className="text-slate-500 text-sm">{t('accounts.dailyLimit')}</span>
+              <span className="text-slate-800">{formatCurrency(selectedAccount.dailyTransferLimit, locale)}</span>
             </div>
 
             <div className="flex items-center justify-between py-2">
-              <span className="text-slate-500 text-sm">Status</span>
+              <span className="text-slate-500 text-sm">{t('accounts.status')}</span>
               <span className={`badge ${selectedAccount.status === 'ACTIVE' ? 'badge-success' : 'badge-warning'}`}>
-                {selectedAccount.status}
+                {selectedAccount.status === 'ACTIVE' ? t('common.active') : t('common.inactive')}
               </span>
             </div>
           </div>
@@ -344,13 +356,13 @@ export default function Accounts() {
           <div className="flex gap-2 mt-6">
             <button className="btn-secondary flex-1 flex items-center justify-center gap-2">
               <Share2 className="w-4 h-4" />
-              Share
+              {t('accounts.share')}
             </button>
             <button
               onClick={() => navigate('/transfers')}
               className="btn-primary flex-1 flex items-center justify-center gap-2"
             >
-              Transfer
+              {t('accounts.transfer')}
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -359,10 +371,10 @@ export default function Accounts() {
         {/* Transactions */}
         <div className="lg:col-span-2 card">
           <div className="card-header">
-            <span>Transaction History</span>
+            <span>{t('accounts.transactionHistory')}</span>
             <button className="btn-secondary flex items-center gap-2 text-sm py-2 px-3">
               <Filter className="w-4 h-4" />
-              Filter
+              {t('common.filter')}
             </button>
           </div>
 
@@ -387,7 +399,7 @@ export default function Accounts() {
                   <div>
                     <p className="font-medium text-slate-800">{txn.description}</p>
                     <p className="text-sm text-slate-500">
-                      {formatDate(txn.transactionDate)} • {formatTime(txn.transactionDate)}
+                      {formatDate(txn.transactionDate, locale)} • {formatTime(txn.transactionDate, locale)}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="badge badge-info text-xs">{txn.paymentMode}</span>
@@ -395,7 +407,8 @@ export default function Accounts() {
                         txn.status === 'SUCCESS' ? 'badge-success' :
                         txn.status === 'PENDING' ? 'badge-warning' : 'badge-danger'
                       }`}>
-                        {txn.status}
+                        {txn.status === 'SUCCESS' ? t('common.completed') :
+                         txn.status === 'PENDING' ? t('common.pending') : t('common.failed')}
                       </span>
                     </div>
                   </div>
@@ -405,7 +418,7 @@ export default function Accounts() {
                     txn.transactionType === 'CREDIT' ? 'text-green-600' : 'text-red-600'
                   }`}>
                     {txn.transactionType === 'CREDIT' ? '+' : '-'}
-                    {formatCurrency(txn.amount)}
+                    {formatCurrency(txn.amount, locale)}
                   </p>
                   {txn.utrNumber && (
                     <p className="text-xs text-slate-400 font-mono mt-1">
@@ -418,7 +431,7 @@ export default function Accounts() {
           </div>
 
           <button className="w-full mt-4 text-center text-primary-600 font-medium hover:text-primary-700 py-2">
-            Load More Transactions
+            {t('accounts.loadMoreTransactions')}
           </button>
         </div>
       </div>

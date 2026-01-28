@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Users,
   Calendar,
@@ -11,38 +12,40 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-const menuItems = [
-  {
-    section: 'Payments',
-    items: [
-      { path: '/beneficiaries', icon: Users, label: 'Beneficiaries', description: 'Manage saved payees' },
-      { path: '/scheduled', icon: Calendar, label: 'Scheduled Payments', description: 'Recurring payments' },
-    ],
-  },
-  {
-    section: 'Account',
-    items: [
-      { path: '/settings', icon: Settings, label: 'Settings', description: 'App preferences' },
-      { path: '/notifications', icon: Bell, label: 'Notifications', description: 'Alert preferences' },
-      { path: '/security', icon: Shield, label: 'Security', description: 'PIN & passwords' },
-    ],
-  },
-  {
-    section: 'Support',
-    items: [
-      { path: '/help', icon: HelpCircle, label: 'Help & Support', description: 'FAQs and contact' },
-      { path: '/about', icon: Info, label: 'About', description: 'App information' },
-      { path: '/terms', icon: FileText, label: 'Terms & Privacy', description: 'Legal documents' },
-    ],
-  },
-];
-
 export default function More() {
+  const { t } = useTranslation();
+  
+  const menuItems = [
+    {
+      section: t('more.payments'),
+      items: [
+        { path: '/beneficiaries', icon: Users, label: t('more.beneficiaries'), description: t('more.beneficiariesDesc') },
+        { path: '/scheduled', icon: Calendar, label: t('more.scheduledPayments'), description: t('more.scheduledPaymentsDesc') },
+      ],
+    },
+    {
+      section: t('more.account'),
+      items: [
+        { path: '/settings', icon: Settings, label: t('more.settings'), description: t('more.settingsDesc') },
+        { path: '/notifications', icon: Bell, label: t('more.notifications'), description: t('more.notificationsDesc') },
+        { path: '/security', icon: Shield, label: t('more.security'), description: t('more.securityDesc') },
+      ],
+    },
+    {
+      section: t('more.support'),
+      items: [
+        { path: '/help', icon: HelpCircle, label: t('more.helpSupport'), description: t('more.helpSupportDesc') },
+        { path: '/about', icon: Info, label: t('more.about'), description: t('more.aboutDesc') },
+        { path: '/terms', icon: FileText, label: t('more.termsPrivacy'), description: t('more.termsPrivacyDesc') },
+      ],
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-slate-800">More</h1>
-        <p className="text-slate-500 mt-1">Additional features and settings</p>
+        <h1 className="text-2xl md:text-3xl font-bold text-slate-800">{t('more.title')}</h1>
+        <p className="text-slate-500 mt-1">{t('more.subtitle')}</p>
       </div>
 
       {menuItems.map((section) => (
@@ -75,8 +78,8 @@ export default function More() {
 
       {/* App Version */}
       <div className="text-center py-6">
-        <p className="text-sm text-slate-400">SmartPay Banking v1.0.0</p>
-        <p className="text-xs text-slate-400 mt-1">© 2024 SmartPay Technologies</p>
+        <p className="text-sm text-slate-400">{t('more.appVersion')}</p>
+        <p className="text-xs text-slate-400 mt-1">{t('more.copyright')}</p>
       </div>
     </div>
   );
