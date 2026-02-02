@@ -1,7 +1,12 @@
 package com.shankar.usermanagement.service;
 
+import com.shankar.usermanagement.dto.UserRegistrationRequest;
 import com.shankar.usermanagement.entity.User;
+import com.shankar.usermanagement.exception.EmailAlreadyExistsException;
 import com.shankar.usermanagement.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,17 +16,20 @@ import java.util.Optional;
 /**
  * Service layer for User operations.
  * 
- * Contains business logic for user management.
- * TODO: Add more methods as per CRQ requirements.
+ * Contains business logic for user management including registration.
  */
 @Service
 @Transactional
 public class UserService {
 
-    private final UserRepository userRepository;
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(UserRepository userRepository) {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -86,6 +94,41 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    // TODO: Add registration, authentication, and other methods
-    // These will be implemented based on Jira CRQ requirements
+    /**
+     * Register a new user.
+     * 
+     * SCRUM-6 Implementation:
+     * 1. Validate email uniqueness
+     * 2. Hash password with BCrypt
+     * 3. Create and save user
+     * 
+     * @param request the registration request containing user details
+     * @return the created User entity
+     * @throws EmailAlreadyExistsException if email is already registered
+     */
+    public User registerUser(UserRegistrationRequest request) {
+        log.info("Registering new user with email: {}", request.email());
+
+        // Validate email uniqueness per SCRUM-6 requirement #2
+        if (emailExists(request.email())) {
+            log.warn("Registration failed: email already exists - {}", request.email());
+            throw new EmailAlreadyExistsException(request.email());
+        }
+
+        // Hash password with BCrypt per SCRUM-6 requirement #3
+        String hashedPassword = passwordEncoder.encode(request.password());
+
+        // Build user entity
+        User user = User.builder()
+                .email(request.email())
+                .passwordHash(hashedPassword)
+                .firstName(request.firstName())
+                .lastName(request.lastName())
+                .build();
+
+        User savedUser = userRepository.save(user);
+        log.info("User registered successfully with id: {}", savedUser.getId());
+
+        return savedUser;
+    }
 }
