@@ -36,6 +36,8 @@ public class SecurityConfig {
                 .requestMatchers("/v3/api-docs/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
+                .requestMatchers("/", "/index.html", "/static/**", "/assets/**", "/*.js", "/*.css", "/*.ico", "/*.png", "/*.jpg", "/*.svg").permitAll()
+                .requestMatchers("/dashboard", "/accounts", "/transfers", "/beneficiaries", "/bills", "/scheduled-payments", "/more").permitAll()
                 .anyRequest().permitAll()
             )
             .headers(headers -> headers

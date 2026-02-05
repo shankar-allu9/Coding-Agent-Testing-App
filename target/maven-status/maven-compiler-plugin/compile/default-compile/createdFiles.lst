@@ -13,6 +13,7 @@ com\shankar\usermanagement\controller\BillPaymentController$BillerInfo.class
 com\shankar\usermanagement\dto\FundTransferResponse.class
 com\shankar\usermanagement\service\BeneficiaryService.class
 com\shankar\usermanagement\service\UserService.class
+com\shankar\usermanagement\dto\UserRegistrationRequest.class
 com\shankar\usermanagement\enums\AccountStatus.class
 com\shankar\usermanagement\controller\AccountController.class
 com\shankar\usermanagement\entity\BillPayment.class
@@ -25,6 +26,7 @@ com\shankar\usermanagement\entity\Account.class
 com\shankar\usermanagement\dto\ApiResponse.class
 com\shankar\usermanagement\enums\TransactionType.class
 com\shankar\usermanagement\repository\AccountRepository.class
+com\shankar\usermanagement\exception\EmailAlreadyExistsException.class
 com\shankar\usermanagement\dto\BeneficiaryRequest.class
 com\shankar\usermanagement\entity\Customer.class
 com\shankar\usermanagement\dto\DashboardResponse$QuickStats.class
@@ -38,6 +40,7 @@ com\shankar\usermanagement\dto\DashboardResponse$RecentTransaction.class
 com\shankar\usermanagement\enums\TransactionStatus.class
 com\shankar\usermanagement\repository\CustomerRepository.class
 com\shankar\usermanagement\controller\ScheduledPaymentController$ScheduledPaymentResponse.class
+com\shankar\usermanagement\dto\UserResponse.class
 com\shankar\usermanagement\dto\DashboardResponse$AccountSummary.class
 com\shankar\usermanagement\service\TransactionService.class
 com\shankar\usermanagement\dto\FundTransferRequest.class
@@ -45,6 +48,7 @@ com\shankar\usermanagement\entity\Account$Builder.class
 com\shankar\usermanagement\dto\TransactionResponse.class
 com\shankar\usermanagement\service\TransactionService$1.class
 com\shankar\usermanagement\entity\Beneficiary.class
+com\shankar\usermanagement\controller\SpaController.class
 com\shankar\usermanagement\config\OpenApiConfig.class
 com\shankar\usermanagement\config\SecurityConfig.class
 com\shankar\usermanagement\service\ScheduledPaymentService.class
@@ -67,5 +71,6 @@ com\shankar\usermanagement\dto\SchedulePaymentRequest.class
 com\shankar\usermanagement\UserManagementApplication.class
 com\shankar\usermanagement\config\SampleDataLoader$1.class
 com\shankar\usermanagement\config\SampleDataLoader.class
+com\shankar\usermanagement\controller\HealthCheckController.class
 com\shankar\usermanagement\entity\Transaction.class
 com\shankar\usermanagement\repository\TransactionRepository.class

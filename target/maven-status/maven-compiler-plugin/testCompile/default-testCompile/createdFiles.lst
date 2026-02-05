@@ -1,1 +1,5 @@
+com\shankar\usermanagement\controller\UserControllerTest.class
+com\shankar\usermanagement\controller\UserControllerTest$RegisterEndpointTests.class
+com\shankar\usermanagement\service\UserServiceTest$RegisterUserTests.class
+com\shankar\usermanagement\service\UserServiceTest.class
 com\shankar\usermanagement\UserManagementApplicationTests.class
