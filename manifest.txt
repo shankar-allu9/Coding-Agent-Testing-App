@@ -1,0 +1,82 @@
+====================================================
+Repository Manifest
+====================================================
+
+Repository Name : Coding-Agent-Testing-App
+Repository URL  : https://github.com/shankar-allu9/Coding-Agent-Testing-App
+Branch          : main
+Generated On    : 2026-07-08
+
+----------------------------------------------------
+Project Information
+----------------------------------------------------
+Project Type    : React Web Application
+Framework       : React 18
+Language        : TypeScript
+Package Manager : npm
+Build Tool      : Vite
+Node Version    : 20.x
+
+----------------------------------------------------
+Important Files
+----------------------------------------------------
+package.json
+package-lock.json
+vite.config.ts
+tsconfig.json
+.eslintrc.json
+.prettierrc
+README.md
+
+----------------------------------------------------
+Source Structure
+----------------------------------------------------
+src/
+src/components/
+src/pages/
+src/hooks/
+src/services/
+src/utils/
+src/assets/
+src/styles/
+
+----------------------------------------------------
+Configuration Files
+----------------------------------------------------
+.env.example
+public/
+index.html
+
+----------------------------------------------------
+Dependencies
+----------------------------------------------------
+react
+react-dom
+react-router-dom
+axios
+redux
+@reduxjs/toolkit
+
+----------------------------------------------------
+Development Dependencies
+----------------------------------------------------
+typescript
+vite
+eslint
+prettier
+jest
+vitest
+
+----------------------------------------------------
+Security Relevant Files
+----------------------------------------------------
+package.json
+package-lock.json
+.env.example
+.github/workflows/build.yml
+
+----------------------------------------------------
+
+====================================================
+End of Manifest
+====================================================
